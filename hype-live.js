@@ -1,7 +1,7 @@
 // Hype Bot's return since going live, after fees, at 1x, as the Hype dashboard and the
 // calculator show it: the published record (dashboards/hype-history.json), rebuilt once a
 // month from the master signal list. It fills [data-hype="ret"] with the return
-// ("+115.5%"), [data-hype="n"] with the number of live trades and [data-hype="mdd"] with the
+// ("+49.2%"), [data-hype="n"] with the number of live trades and [data-hype="mdd"] with the
 // deepest live drawdown; if the file is unreachable the figures written in the page stay.
 // A <tbody data-hype="months"> gets one row per month: that month's return and that month's
 // worst drop below its own high (month start included), both at 1x after the 0.12% cost, months in KST,
