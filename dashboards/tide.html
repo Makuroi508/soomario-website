@@ -10,8 +10,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#150c22">
-  <title>Tide record — every ladder, live | Soomario Strategies</title>
-  <meta name="description" content="Tide's live record on our own account, open ladders priced at the market, next to the 2023–2026 backtest it came from. Every ladder published.">
+  <title>Tide record — live results | Soomario Strategies</title>
+  <meta name="description" content="Tide's live record on our own account, open ladders priced at the market, next to the 2023–2026 backtest it came from. Every closed ladder's result published.">
   <link rel="canonical" href="https://soomariostrategies.com/dashboards/tide.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,7 @@
     <div class="container phero__in">
       <div class="seal" aria-hidden="true"><div class="seal__ring" style="background-image:url(../assets/home/seal-tide-teeth.webp)"></div><div class="seal__core" style="background-image:url(../assets/home/seal-tide-core.webp)"></div></div>
       <div class="phero__num">II · Tide · The record</div>
-      <h1>Every ladder, live</h1>
+      <h1>Every result, live</h1>
       <p class="phero__sub">
         Tide on our own account since 8 October 2026, with the ladders still open priced at the market, next to
         the backtest it came from. The live figures update every few minutes.
@@ -76,7 +76,7 @@
       </div>
       <div class="card gc-card"><div class="gc" id="chart"><div class="gc-empty">Loading the record…</div></div></div>
       <div class="gc-legend">
-        <span><i></i><span id="lgLine">live account, every 15 minutes</span></span>
+        <span><i></i><span id="lgLine">live account, daily</span></span>
         <span><i class="hw"></i>previous high</span><span><i class="dd"></i>drawdown, below the previous high</span>
       </div>
       <p class="dash-note" id="chartNote">
@@ -93,12 +93,11 @@
         <h2 class="section-title">The latest closed ladders</h2>
       </div>
       <div class="tt-wrap"><table class="tt">
-        <thead><tr><th>Closed (UTC)</th><th>Market</th><th>Held</th><th>How deep it bought</th><th>Exit</th><th>On the ladder</th></tr></thead>
-        <tbody id="rows"><tr><td colspan="6" style="text-align:center">Loading…</td></tr></tbody>
+        <thead><tr><th>Closed (UTC)</th><th>Market</th><th>Result</th><th>On its share</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="4" style="text-align:center">Loading…</td></tr></tbody>
       </table></div>
       <div class="dash-links">
         <span id="trCount"></span>
-        <a href="tide-trades.json">Every backtest ladder (JSON)</a>
         <a href="../tools/tide-calculator.html">Replay them on your own numbers</a>
       </div>
     </div>
@@ -111,7 +110,7 @@
         <h2 class="section-title">Live and backtest, labelled</h2>
       </div>
       <div class="card method">
-        <p><b>Live</b> is Tide on our own account since 8 October 2026: every ladder it opens, at the prices it filled,
+        <p><b>Live</b> is Tide on our own account since 8 October 2026: every ladder's result,
           after fees and funding. The return counts the ladders still open at today's price, so it moves with the market
           between sells. Its growth is each step's profit or loss divided by the capital Tide was sizing from at the time,
           so deposits do not count as gains.</p>
@@ -153,7 +152,7 @@
   function draw() {
     var pts = state.view === 'live' ? liveCurve : btCurve;
     $('rangeSeg').hidden = state.view !== 'live';
-    $('lgLine').textContent = state.view === 'live' ? 'live account, every 15 minutes' : 'backtest, month-end values';
+    $('lgLine').textContent = state.view === 'live' ? 'live account, daily' : 'backtest, month-end values';
     if (!pts) { $('chart').innerHTML = '<div class="gc-empty">' + (state.view === 'live' ? 'The live record could not be reached just now. Try refreshing.' : 'Loading…') + '</div>'; chart = null; return; }
     if (state.view === 'live' && state.range !== 'all') {
       var lo = pts[pts.length - 1].t - (+state.range) * 86400, i = pts.findIndex(function (p) { return p.t >= lo; });
@@ -187,22 +186,14 @@
       : '';
   }
 
-  // how far down the ladder bought, in words: the number of steps stays private
-  function depth(t) {
-    if (t.depth) return t.depth;            // the live feed sends the word; older rows had the counts
-    var f = t.rungs_total > 0 ? t.rungs_filled / t.rungs_total : null;
-    return f == null ? '—' : f < 0.4 ? 'shallow' : f < 0.75 ? 'partway' : 'deep';
-  }
+  // results only: the coin, the UTC day it closed and the result on its share of the account
   function trades(list) {
-    var rows = list.slice().sort(function (a, b) { return b.closed_at - a.closed_at; }).slice(0, 40).map(function (t) {
-      var gain = t.peak_notional > 0 ? t.pnl / t.peak_notional * 100 : null;
-      var hold = t.hold_days < 1 ? Math.round(t.hold_days * 24) + ' h' : t.hold_days.toFixed(1) + ' d';
-      var exit = /stop/i.test(t.reason) ? 'stop' : /take/i.test(t.reason) ? 'take-profit' : t.reason;
-      return '<tr><td>' + utc(t.closed_at) + '</td><td>' + t.symbol + '</td><td>' + hold + '</td>' +
-        '<td>' + depth(t) + '</td><td>' + exit + '</td>' +
-        '<td class="' + (gain >= 0 ? 'up' : 'down') + '">' + pct(gain, 2) + '</td></tr>';
+    var rows = list.slice().sort(function (a, b) { return a.closed < b.closed ? 1 : a.closed > b.closed ? -1 : 0; }).slice(0, 40).map(function (t) {
+      var r = typeof t.ret_on_share === 'number' ? t.ret_on_share * 100 : null;
+      return '<tr><td>' + (t.closed || '—') + '</td><td>' + t.symbol + '</td><td>' + (t.result === 'win' ? 'won' : t.result === 'loss' ? 'lost' : '—') + '</td>' +
+        '<td class="' + (r >= 0 ? 'up' : 'down') + '">' + pct(r, 2) + '</td></tr>';
     }).join('');
-    $('rows').innerHTML = rows || '<tr><td colspan="6" style="text-align:center">No ladder has closed yet.</td></tr>';
+    $('rows').innerHTML = rows || '<tr><td colspan="4" style="text-align:center">No ladder has closed yet.</td></tr>';
     $('trCount').textContent = 'Latest ' + Math.min(40, list.length) + ' of ' + list.length + ' closed ladders';
   }
 
@@ -234,16 +225,16 @@
         // the live service is out of reach: the last published snapshot, labelled as such
         var L = d.live;
         $('sRet').textContent = pct(L.return_pct, 2);
-        $('sN').textContent = L.trades.length;
+        $('sN').textContent = L.n;
         $('sStops').textContent = L.stops;
         $('sDD').textContent = pct(L.max_dd_pct, 1);
         $('asOf').textContent = 'The live feed is out of reach; these are the snapshot of ' + d.generated.replace('T', ' ') + ' UTC.';
-        cards({ cagr_pct: null, max_dd_pct: L.max_dd_pct, trades: L.trades.length, win_rate: 100 * L.trades.filter(function (t) { return t.r > 0; }).length / Math.max(1, L.trades.length), stops: L.stops }, bt, L.days);
+        cards({ cagr_pct: null, max_dd_pct: L.max_dd_pct, trades: L.n, win_rate: 100 * L.wins / Math.max(1, L.n), stops: L.stops }, bt, L.days);
         state.view = 'bt';
         document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.view === 'bt')); });
       }
       if (T && T.trades) trades(T.trades);
-      else $('rows').innerHTML = '<tr><td colspan="6" style="text-align:center">The live ladders could not be reached just now.</td></tr>';
+      else $('rows').innerHTML = '<tr><td colspan="4" style="text-align:center">The live ladders could not be reached just now.</td></tr>';
       draw();
     })
     .catch(function () { $('chart').innerHTML = '<div class="gc-empty">The record could not be loaded. Try refreshing.</div>'; });
