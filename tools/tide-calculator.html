@@ -10,8 +10,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#0f0a1a">
-  <meta name="description" content="Replay every Tide ladder on your own numbers: starting amount, plan, history and how much profit you keep in. The subscription comes off every month, so you see what you would actually have kept.">
-  <meta property="og:title" content="Tide Calculator — Replay Every Ladder on Your Numbers">
+  <meta name="description" content="Replay Tide's record month by month on your own numbers: starting amount, plan, history and how much profit you keep in. The subscription comes off every month, so you see what you would actually have kept.">
+  <meta property="og:title" content="Tide Calculator — Replay the Record on Your Numbers">
   <meta property="og:description" content="Every Tide ladder in the backtest without survivorship bias, plus every live close. Your amount, your plan, the fee taken off monthly, the drawdown included.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://soomariostrategies.com/tools/tide-calculator.html">
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@SoomarioStrat">
   <link rel="canonical" href="https://soomariostrategies.com/tools/tide-calculator.html">
-  <title>Tide Calculator — Replay Every Ladder on Your Numbers | Soomario Strategies</title>
+  <title>Tide Calculator — Replay the Record on Your Numbers | Soomario Strategies</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Marcellus&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -112,8 +112,8 @@
     <div class="container phero__in">
       <div class="seal" aria-hidden="true"><div class="seal__ring" style="background-image:url(../assets/home/seal-tide-teeth.webp)"></div><div class="seal__core" style="background-image:url(../assets/home/seal-tide-core.webp)"></div></div>
       <div class="phero__num">II · Tide · Calculator</div>
-      <h1>Replay every ladder on your own numbers</h1>
-      <p class="phero__sub">Every ladder Tide took in the backtest, stops included, replayed on the account you would connect: your starting amount, your plan and how much profit you keep in. The subscription comes off every month, so the end figure is what you would have kept. It is the past, re-sized, not a projection.</p>
+      <h1>Replay the record on your own numbers</h1>
+      <p class="phero__sub">Tide's backtest month by month, stops included, replayed on the account you would connect: your starting amount, your plan and how much profit you keep in. The subscription comes off every month, so the end figure is what you would have kept. It is the past, re-sized, not a projection.</p>
       <p class="phero__note"><span id="hc-badge-n"></span> · <span id="hc-badge-range"></span></p>
     </div>
   </header>
@@ -148,10 +148,10 @@
           <div class="hint">Tide sizes each month from the balance on the 1st. 100% leaves every dollar in to compound. 0% withdraws each month's profit and keeps trading the same amount. Losses always stay in: you cannot trade money you no longer have.</div>
 
           <label for="hc-from">Start date</label>
-          <input id="hc-from" type="date" value="2023-11-07">
+          <input id="hc-from" type="month" value="2023-11">
           <div class="hint" id="hc-from-hint"></div>
 
-          <div class="hint" style="margin-top:1.25rem;">Each ladder may use up to half of the month's balance in orders (20 at once, 10x in all), and its result is booked the day it closes. Fees and funding are inside every result. A ladder still open can sit deeper underwater than the closed results here show; the backtest's own worst drop, open ladders marked to market, is in the note on the right.</div>
+          <div class="hint" style="margin-top:1.25rem;">Each month is sized from the balance on the 1st, and a ladder's result is booked in the month it closes. Fees and funding are inside every result. Ladders still open can sit deeper underwater than the month-end figures here show; the backtest's own worst drop, open ladders marked to market, is in the note on the right.</div>
         </div>
 
         <div>
@@ -161,7 +161,7 @@
           <div class="hc-plans" id="hc-plans"></div>
           <div id="hc-warn"></div>
           <div id="hc-ref" class="hc-note"></div>
-          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.6rem;">Every ladder is public: <a href="../dashboards/tide-trades.json" style="color:var(--gold);">download them as JSON</a>. Times are UTC.</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.6rem;">Month-end figures, UTC. Each live ladder's result is on <a href="../dashboards/tide.html" style="color:var(--gold);">the Tide record</a>.</div>
           <details class="hc-details" id="hc-details">
             <summary>Month by month</summary>
             <div class="hc-scroll" id="hc-months"></div>
@@ -195,7 +195,7 @@
         </div>
         <div class="card">
           <div class="card__title" style="color:var(--gold);">The backtest is the optimistic end</div>
-          <p class="card__text">It has no survivorship bias: each month it trades that month's most-traded coins, the ones that later collapsed included. But it fills at modelled prices, and the stocks have only been on Hyperliquid since 2023. The live bot has run on our own account since 8 October 2026; its ladders are listed above, next to the backtest, never mixed into it.</p>
+          <p class="card__text">It has no survivorship bias: each month it trades that month's most-traded coins, the ones that later collapsed included. But it fills at modelled prices, and the stocks have only been on Hyperliquid since 2023. The live bot has run on our own account since 8 October 2026; its results are listed above, next to the backtest, never mixed into it.</p>
         </div>
       </div>
     </div>
@@ -235,52 +235,47 @@
     var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var fmtMonth = function (ym) { return MONTHS[parseInt(ym.slice(5, 7), 10) - 1] + ' ' + ym.slice(0, 4); };
     var fmtDay = function (t) { return t.slice(8, 10) + ' ' + MONTHS[parseInt(t.slice(5, 7), 10) - 1] + ' ' + t.slice(0, 4); };
-    var exitTag = function (x) { return x === 'tp' ? '<span class="tag">take-profit</span>' : x === 'stop' ? '<span class="tag stop">stop</span>' : '<span class="tag time">time limit</span>'; };
+    var resTag = function (w) { return w ? '<span class="tag">won</span>' : '<span class="tag stop">lost</span>'; };
 
     // The book is sized once a month: each ladder may use (balance on the 1st,
-    // capped by the plan) x leverage / slots, and its result r (a fraction of
-    // that budget, fees and funding in) is booked the day it closes. The
-    // plan's fee comes off at the start of every month from the first one; a
-    // month's profit above the share kept in is withdrawn at its end.
-    function simulate(tr, start, plan, comp, from) {
-      var lev = D.leverage, slots = D.slots;
+    // capped by the plan) x its share of the account, so a month's P&L is the
+    // month's summed ladder results q times that budget. The plan's fee comes
+    // off at the start of every month from the first one; a month's profit
+    // above the share kept in is withdrawn at its end.
+    function simulate(ms, start, plan, comp, from) {
+      var share = D.share;
       var A = start, W = 0, fees = 0, month = null, base = start, monthStart = start;
-      var peak = start, maxDD = 0, wins = 0, n = 0, stops = 0, worst = null, ruined = false;
-      var pts = [{ t: from, e: start }], months = {}, order = [], years = {};
+      var peak = start, maxDD = 0, wins = 0, n = 0, losses = 0, ruined = false;
+      var pts = [{ t: from + '-01T00:00', e: start }], months = {}, order = [], years = {};
       function closeMonth() {
         if (month === null || !months[month]) return;
         var profit = A - monthStart;
         if (profit > 0 && comp < 1) { var w = (1 - comp) * profit; W += w; A -= w; months[month].withdrawn += w; }
         months[month].endA = A; months[month].endW = W;
-      }
-      for (var i = 0; i < tr.length; i++) {
-        var t = tr[i];
-        if (t.o < from) continue;
-        var m = t.c.slice(0, 7);
-        if (m !== month) {
-          closeMonth();
-          month = m;
-          if (plan.fee) { A -= plan.fee; fees += plan.fee; }
-          months[m] = { n: 0, pnl: 0, fee: plan.fee, withdrawn: 0, stops: 0, endA: A, endW: W };
-          order.push(m);
-          if (A <= 0) { ruined = true; break; }        // the fee used up what was left
-          monthStart = A; base = A;
-        }
-        var budget = (plan.cap ? Math.min(base, plan.cap) : base) * lev / slots;
-        var pnl = t.r * budget;
-        A += pnl; n++;
-        if (pnl > 0) wins++;
-        if (t.x === 'stop') { stops++; months[m].stops++; }
-        if (worst === null || pnl < worst) worst = pnl;
-        months[m].n++; months[m].pnl += pnl;
-        var y = t.c.slice(0, 4);
-        years[y] = years[y] || { n: 0, pnl: 0, fees: 0, startEq: A - pnl + W, stops: 0 };
-        years[y].n++; years[y].pnl += pnl; if (t.x === 'stop') years[y].stops++;
         var wealth = A + W;
         if (wealth > peak) peak = wealth;
         var dd = peak > 0 ? (peak - wealth) / peak * 100 : 100;
         if (dd > maxDD) maxDD = dd;
-        pts.push({ t: t.c, e: wealth });
+        var p = month.split('-'), last = new Date(Date.UTC(+p[0], +p[1], 0)).toISOString().slice(0, 10);
+        pts.push({ t: last + 'T23:59', e: wealth });
+      }
+      for (var i = 0; i < ms.length; i++) {
+        var mo = ms[i], m = mo.m;
+        if (m < from) continue;
+        closeMonth();
+        month = m;
+        if (plan.fee) { A -= plan.fee; fees += plan.fee; }
+        months[m] = { n: 0, pnl: 0, fee: plan.fee, withdrawn: 0, stops: 0, endA: A, endW: W };
+        order.push(m);
+        if (A <= 0) { ruined = true; break; }        // the fee used up what was left
+        monthStart = A; base = A;
+        var budget = (plan.cap ? Math.min(base, plan.cap) : base) * share;
+        var pnl = mo.q * budget;
+        A += pnl; n += mo.n; wins += mo.w; losses += mo.s;
+        months[m].n = mo.n; months[m].pnl = pnl; months[m].stops = mo.s;
+        var y = m.slice(0, 4);
+        years[y] = years[y] || { n: 0, pnl: 0, fees: 0, startEq: A - pnl + W, stops: 0 };
+        years[y].n += mo.n; years[y].pnl += pnl; years[y].stops += mo.s;
       }
       closeMonth();
       order.forEach(function (mm) { var y = mm.slice(0, 4); if (years[y]) years[y].fees += months[mm].fee; });
@@ -288,17 +283,21 @@
       order.forEach(function (mm) { var y = mm.slice(0, 4); if (years[y]) years[y].endEq = months[mm].endA + months[mm].endW; });
       var worstMonth = null;
       order.forEach(function (mm) { var v = months[mm]; var r = (v.pnl - v.fee); if (worstMonth === null || r < worstMonth.v) worstMonth = { m: mm, v: r }; });
-      return { account: A, withdrawn: W, end: A + W, fees: fees, pts: pts, maxDD: maxDD, wins: wins, n: n, stops: stops,
-               worst: worst, months: months, order: order, years: years, ruined: ruined, worstMonth: worstMonth };
+      return { account: A, withdrawn: W, end: A + W, fees: fees, pts: pts, maxDD: maxDD, wins: wins, n: n, stops: losses,
+               months: months, order: order, years: years, ruined: ruined, worstMonth: worstMonth };
     }
 
     function kpi(v, l, cls) { return '<div class="hc-kpi"><div class="hc-kpi__v ' + (cls || '') + '">' + v + '</div><div class="hc-kpi__l">' + l + '</div></div>'; }
 
-    function bookTrades(key) {
-      var b = D.books[key], tr = b.trades.slice(), end = b.stats.to;
-      // the live bot's ladders closed after the backtest ends carry it on
-      LV.trades.forEach(function (t) { if (t.c.slice(0, 10) > end) tr.push({ o: t.o, c: t.c, s: t.s, r: t.r, x: t.x, live: true }); });
-      return tr;
+    // the backtest's months, with the live bot's ladders closed after the backtest ends added on
+    function bookMonths(key) {
+      var b = D.books[key], end = b.stats.to, byM = {}, out = [];
+      b.months.forEach(function (x) { var c = { m: x.m, q: x.q, n: x.n, w: x.w, s: x.s, live: 0 }; byM[x.m] = c; out.push(c); });
+      LV.months.forEach(function (x) {
+        var c = byM[x.m]; if (!c) { c = byM[x.m] = { m: x.m, q: 0, n: 0, w: 0, s: 0, live: 0 }; out.push(c); }
+        c.q += x.q; c.n += x.n; c.w += x.w; c.s += x.s; c.live += x.n;
+      });
+      return out.sort(function (a, b) { return a.m < b.m ? -1 : a.m > b.m ? 1 : 0; });
     }
 
     function render() {
@@ -307,12 +306,12 @@
       var start = Math.max(100, parseFloat($('hc-start').value) || 2500);
       var planKey = $('hc-plan').value, plan = PLANS[planKey];
       var comp = Math.min(100, Math.max(0, parseFloat($('hc-comp').value) || 0)) / 100;
-      $('hc-from').min = st.from;
-      if (!$('hc-from').value || $('hc-from').value < st.from) $('hc-from').value = st.from;
-      var from = $('hc-from').value + 'T00:00';
-      var tr = bookTrades(key);
-      $('hc-from').max = tr[tr.length - 1].c.slice(0, 10);
-      $('hc-from-hint').textContent = 'Only ladders opened on or after this date count. This history starts ' + fmtDay(st.from) + '.';
+      var tr = bookMonths(key), first = st.from.slice(0, 7);
+      $('hc-from').min = first;
+      if (!$('hc-from').value || $('hc-from').value < first) $('hc-from').value = first;
+      var from = $('hc-from').value.slice(0, 7);
+      $('hc-from').max = tr[tr.length - 1].m;
+      $('hc-from-hint').textContent = 'The replay starts with this month. This history starts ' + fmtDay(st.from) + '.';
       $('hc-book-hint').textContent = key === 'hl'
         ? 'What a member runs: each month\'s most-traded coins that Hyperliquid lists, plus 17 large stocks. Median of 8 runs: ' + st.cagr + '% a year, worst drop ' + st.max_dd + '%.'
         : 'Coins only, back to December 2020: through LUNA and FTX. Median of 8 runs: ' + st.cagr + '% a year, worst drop ' + st.max_dd + '%.';
@@ -330,10 +329,10 @@
         kpi(fmtUsd(r.fees), plan.fee ? 'Subscription paid' : 'No subscription', 'gold') +
         kpi(feeShare === null ? '—' : feeShare.toFixed(0) + '%', 'Of the profit went to the fee', feeShare !== null && feeShare > 50 ? 'down' : 'gold') +
         kpi(st.max_dd.toFixed(1) + '%', 'Worst drop · open ladders counted (backtest)', 'down') +
-        kpi('-' + r.maxDD.toFixed(1) + '%', 'Max drawdown · closed ladders only', 'down') +
+        kpi('-' + r.maxDD.toFixed(1) + '%', 'Max drawdown · month ends, closed ladders', 'down') +
         kpi(r.worstMonth ? fmtUsd(r.worstMonth.v) : '—', 'Worst month' + (r.worstMonth ? ' · ' + fmtMonth(r.worstMonth.m) : ''), 'down') +
         kpi(r.n ? (r.wins / r.n * 100).toFixed(1) + '%' : '—', r.n.toLocaleString('en-US') + ' ladders · win rate', 'gold') +
-        kpi(String(r.stops), 'Ladders that hit the stop', r.stops ? 'down' : '');
+        kpi(String(r.stops), 'Ladders that closed at a loss', r.stops ? 'down' : '');
 
       // both plans on the same account, so the cheaper one is not a guess
       var a = simulate(tr, start, PLANS.starter, comp, from), f = simulate(tr, start, PLANS.full, comp, from);
@@ -352,7 +351,7 @@
       if (r.ruined) warn += '<div class="hc-warn"><strong>The fee used up the account</strong> before the end of the history.</div>';
       $('hc-warn').innerHTML = warn;
 
-      var nLive = tr.filter(function (t) { return t.live; }).length;
+      var nLive = tr.reduce(function (a, x) { return a + (x.m >= from ? x.live : 0); }, 0);
       $('hc-ref').innerHTML = 'Reference: <strong>' + st.ladders.toLocaleString('en-US') + ' backtest ladders</strong> on ' + st.markets + ' markets, ' + fmtDay(st.from) + ' to ' + fmtDay(st.to) +
         ', the run whose result is the median of 8 (they range ' + st.cagr_seeds[0] + '% to ' + st.cagr_seeds[st.cagr_seeds.length - 1] + '% a year). ' + st.stops + ' hit the stop. With open ladders marked to market the backtest\'s worst drop was <strong>' + st.max_dd + '%</strong> and its worst month ' + st.worst_month + '%; this replay books ladders when they close, so it shows less. ' +
         (nLive ? '<strong style="color:#4ade80">+' + nLive + ' live ladder' + (nLive > 1 ? 's' : '') + '</strong> closed by the live bot since then are appended. ' : '') +
@@ -366,7 +365,7 @@
         rows += '<tr><td>' + fmtMonth(m) + '</td><td>' + v.n + '</td><td>' + (v.stops || '') + '</td><td class="' + (v.pnl >= 0 ? 'up' : 'down') + '">' + fmtUsd(v.pnl) +
           '</td><td>' + (v.fee ? '-' + fmtUsd(v.fee) : '') + '</td><td class="' + (net >= 0 ? 'up' : 'down') + '">' + fmtUsd(net) + '</td><td>' + fmtUsd(v.withdrawn) + '</td><td>' + fmtUsd(v.endA) + '</td></tr>';
       });
-      $('hc-months').innerHTML = r.order.length ? '<table class="hc-table"><thead><tr><th>Month</th><th>Ladders</th><th>Stops</th><th>P&amp;L</th><th>Fee</th><th>Net</th><th>Withdrawn</th><th>Account</th></tr></thead><tbody>' + rows + '</tbody></table>' : '';
+      $('hc-months').innerHTML = r.order.length ? '<table class="hc-table"><thead><tr><th>Month</th><th>Ladders</th><th>Losses</th><th>P&amp;L</th><th>Fee</th><th>Net</th><th>Withdrawn</th><th>Account</th></tr></thead><tbody>' + rows + '</tbody></table>' : '';
 
       // years
       var ys = Object.keys(r.years).sort(), yr = '';
@@ -374,7 +373,7 @@
         var v = r.years[y], net = v.pnl - v.fees, pct = v.startEq > 0 ? net / v.startEq * 100 : 0;
         yr += '<tr><td>' + y + '</td><td>' + v.n + '</td><td>' + (v.stops || '') + '</td><td class="' + (v.pnl >= 0 ? 'up' : 'down') + '">' + fmtUsd(v.pnl) + '</td><td>' + (v.fees ? '-' + fmtUsd(v.fees) : '') + '</td><td class="' + (pct >= 0 ? 'up' : 'down') + '">' + fmtPct(pct, 1) + '</td><td>' + fmtUsd(v.endEq) + '</td></tr>';
       });
-      $('hc-years').innerHTML = ys.length ? '<table class="hc-table"><thead><tr><th>Year</th><th>Ladders</th><th>Stops</th><th>P&amp;L</th><th>Fees</th><th>Return</th><th>Wealth</th></tr></thead><tbody>' + yr + '</tbody></table>' : '';
+      $('hc-years').innerHTML = ys.length ? '<table class="hc-table"><thead><tr><th>Year</th><th>Ladders</th><th>Losses</th><th>P&amp;L</th><th>Fees</th><th>Return</th><th>Wealth</th></tr></thead><tbody>' + yr + '</tbody></table>' : '';
 
       // the balance on the site's growth chart: dollars on the starting amount
       var LIVE_FROM = Date.parse(st.to + 'T23:59:59Z') / 1000;
@@ -382,20 +381,22 @@
       var go = { points: gpts, measure: 'usd', start: start, liveFrom: LIVE_FROM, log: $('hc-log').checked, label: 'Balance replayed on your numbers' };
       if (chart) chart.update(go); else chart = GrowthChart($('hc-growth'), go);
       $('hc-badge-n').textContent = (st.ladders + nLive).toLocaleString('en-US') + ' LADDERS';
-      $('hc-badge-range').textContent = 'TIDE · ' + fmtMonth(st.from.slice(0, 7)).toUpperCase() + ' → ' + fmtMonth(tr[tr.length - 1].c.slice(0, 7)).toUpperCase();
+      $('hc-badge-range').textContent = 'TIDE · ' + fmtMonth(st.from.slice(0, 7)).toUpperCase() + ' → ' + fmtMonth(tr[tr.length - 1].m).toUpperCase();
     }
 
     function renderLive() {
-      var lv = LV, rows = '';
-      lv.trades.slice().reverse().forEach(function (t) {
-        rows += '<tr><td>' + t.c.slice(0, 16).replace('T', ' ') + '</td><td>' + t.s + '</td><td>' + exitTag(t.x) +
-          '</td><td class="' + (t.r >= 0 ? 'up' : 'down') + '">' + fmtPct(t.r * 100, 3) + '</td><td class="' + (t.r >= 0 ? 'up' : 'down') + '">' + fmtPct(t.r * 50, 3) + '</td></tr>';
-      });
-      $('hc-live-title').textContent = 'Live ladders · ' + lv.trades.length + ' closed since ' + fmtDay(lv.since);
+      var lv = LV, rows = '', share = D.share * 100;
+      if (lv.trades) {
+        lv.trades.slice().reverse().forEach(function (t) {
+          rows += '<tr><td>' + fmtDay(t.c) + '</td><td>' + t.s + '</td><td>' + resTag(t.r > 0) +
+            '</td><td class="' + (t.r >= 0 ? 'up' : 'down') + '">' + fmtPct(t.r * 100, 3) + '</td><td class="' + (t.r >= 0 ? 'up' : 'down') + '">' + fmtPct(t.r * share, 3) + '</td></tr>';
+        });
+      }
+      $('hc-live-title').textContent = 'Live ladders · ' + lv.n + ' closed since ' + fmtDay(lv.since);
       $('hc-live').innerHTML = '<p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;margin:0 0 0.5rem;">Every ladder the live bot has closed on our own account since ' + fmtDay(lv.since) +
-        (lv.feed ? ', read from the live record as this page loaded.' : '. The live feed was out of reach, so this is the snapshot of ' + fmtDay(D.generated.slice(0, 10)) + '.') +
+        (lv.feed ? ', read from the live record as this page loaded.' : '. The live feed was out of reach, so this is the summary of ' + fmtDay(D.generated.slice(0, 10)) + '.') +
         ' Too short to judge; it is here so the backtest can be checked against it as it grows. The live record, open ladders priced at the market, is on <a href="../dashboards/tide.html" style="color:var(--brass-hi)">the Tide dashboard</a>.</p>' +
-        '<table class="hc-table"><thead><tr><th>Closed (UTC)</th><th>Market</th><th>Ended</th><th>On its budget</th><th>On the account</th></tr></thead><tbody>' + rows + '</tbody></table>';
+        (lv.trades ? '<table class="hc-table"><thead><tr><th>Closed (UTC)</th><th>Market</th><th>Ended</th><th>On its budget</th><th>On the account</th></tr></thead><tbody>' + rows + '</tbody></table>' : '');
     }
 
     ['hc-start', 'hc-plan', 'hc-book', 'hc-comp', 'hc-from', 'hc-log'].forEach(function (id) {
@@ -404,19 +405,22 @@
     $('hc-book').addEventListener('change', function () { $('hc-from').value = D.books[$('hc-book').value].stats.from; render(); });
 
     function getJson(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); }
-    function iso(t) { return new Date(t * 1000).toISOString().slice(0, 16); }
-    // live ladders from the feed, in the file's form: r is the profit on the ladder's share of the
-    // account (balance × leverage ÷ slots), the same unit the backtest ladders use
+    // live ladders from the feed: coin, the UTC day it closed and r, the result on the ladder's
+    // share of the account, the same unit the backtest's monthly totals use
     function fromFeed(P, T) {
       if (!P || !P.metrics || !T || !T.trades) return null;
-      var m = P.metrics, trades = T.trades.filter(function (t) { return t.closed_at && typeof t.pnl === 'number'; }).map(function (t) {
-        var share = t.sizing_base > 0 ? t.sizing_base * D.leverage / D.slots : t.reserve;
-        var r = typeof t.ret_on_share === 'number' ? t.ret_on_share : share > 0 ? t.pnl / share : 0;
-        return { o: iso(t.opened_at), c: iso(t.closed_at), s: t.symbol, r: r,
-                 x: /stop/i.test(t.reason) ? 'stop' : /take/i.test(t.reason) ? 'tp' : 'time' };
+      var m = P.metrics, end = D.books.hl.stats.to, byM = {}, months = [];
+      var trades = T.trades.filter(function (t) { return t.closed && typeof t.ret_on_share === 'number'; }).map(function (t) {
+        return { c: t.closed, s: t.symbol, r: t.ret_on_share };
       }).sort(function (a, b) { return a.c < b.c ? -1 : a.c > b.c ? 1 : 0; });
-      var since = P.curve && P.curve.length ? iso(P.curve[0].t).slice(0, 10) : D.live.since;
-      return { feed: true, since: since, return_pct: m.return_pct, max_dd_pct: m.max_dd_pct, days: m.days, stops: m.stops, n: m.trades, trades: trades };
+      trades.forEach(function (t) {
+        if (t.c <= end) return;
+        var k = t.c.slice(0, 7), x = byM[k];
+        if (!x) { x = byM[k] = { m: k, q: 0, n: 0, w: 0, s: 0 }; months.push(x); }
+        x.q += t.r; x.n++; if (t.r > 0) x.w++; else x.s++;
+      });
+      var since = P.curve && P.curve.length ? new Date(P.curve[0].t * 1000).toISOString().slice(0, 10) : D.live.since;
+      return { feed: true, since: since, return_pct: m.return_pct, max_dd_pct: m.max_dd_pct, days: m.days, stops: m.stops, n: m.trades, trades: trades, months: months };
     }
 
     getJson('../dashboards/tide-trades.json?t=' + Date.now())
@@ -427,10 +431,10 @@
       })
       .then(function (r) {
         LV = fromFeed(r[0], r[1]);
-        if (!LV) { var L = D.live; LV = { feed: false, since: L.since, return_pct: L.return_pct, max_dd_pct: L.max_dd_pct, days: L.days, stops: L.stops, n: L.trades.length, trades: L.trades }; }
+        if (!LV) { var L = D.live; LV = { feed: false, since: L.since, return_pct: L.return_pct, max_dd_pct: L.max_dd_pct, days: L.days, stops: L.stops, n: L.n, trades: null, months: L.months_after }; }
         renderLive(); render();
       })
-      .catch(function (e) { $('hc-kpis').innerHTML = '<div class="hc-warn">Could not load the ladder list (' + e + ').</div>'; });
+      .catch(function (e) { $('hc-kpis').innerHTML = '<div class="hc-warn">Could not load the record (' + e + ').</div>'; });
   })();
   </script>
 
