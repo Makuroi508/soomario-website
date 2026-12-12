@@ -62,7 +62,7 @@
         <div><b>+41.7%</b><span>a year, backtest with the losers left in</span></div>
         <div><b>99.8%</b><span>of 1,946 ladders closed in profit</span></div>
         <div><b>&minus;22%</b><span>worst drop in the backtest</span></div>
-        <div><b id="hvRet">Live</b><span id="hvCap">on our own account since 8 Oct 2026, <a href="../dashboards/tide.html">see the live record</a></span></div>
+        <div><b>&minus;13.1%</b><span>live on Binance, 8 Oct to 12 Dec 2026, worst drop &minus;39.5%; on Hyperliquid since (<a href="../dashboards/tide.html">record</a>)</span></div>
       </div>
       <div class="beta">
         <strong>Beta offer:</strong> the first 10 members get <strong>3 months free</strong> with code <code>TIDEBETA</code>
@@ -122,13 +122,14 @@
           <tbody>
             <tr><td>Hyperliquid coins + stocks<br><span class="muted" style="font-size:0.8rem">Nov 2023 &ndash; Oct 2026 &middot; what members run</span></td><td class="up">+41.7%</td><td class="down">&minus;22.1%</td><td class="down">&minus;5.4%</td><td>1,946</td><td>2</td></tr>
             <tr><td>Coins only<br><span class="muted" style="font-size:0.8rem">Dec 2020 &ndash; Oct 2026 &middot; through the 2022 crash</span></td><td class="up">+43.7%</td><td class="down">&minus;29.7%</td><td class="down">&minus;11.7%</td><td>3,687</td><td>10</td></tr>
-            <tr><td>Live, our own account<br><span class="muted" style="font-size:0.8rem">since 8 Oct 2026 &middot; <a href="../dashboards/tide.html" style="color:var(--gold);">live record</a></span></td><td id="lvRet"><a href="../dashboards/tide.html" style="color:var(--gold);">see live</a></td><td class="down" id="lvDD">&mdash;</td><td>&mdash;</td><td id="lvN">&mdash;</td><td id="lvStops">&mdash;</td></tr>
+            <tr><td>Live, our Hyperliquid account<br><span class="muted" style="font-size:0.8rem">since 12 Dec 2026 &middot; <a href="../dashboards/tide.html" style="color:var(--gold);">live record</a></span></td><td id="lvRet"><a href="../dashboards/tide.html" style="color:var(--gold);">see live</a></td><td class="down" id="lvDD">&mdash;</td><td>&mdash;</td><td id="lvN">&mdash;</td><td id="lvStops">&mdash;</td></tr>
+            <tr><td>Live, our Binance account<br><span class="muted" style="font-size:0.8rem">8 Oct &ndash; 12 Dec 2026 &middot; ended, moved to Hyperliquid</span></td><td class="down">&minus;13.1% in all</td><td class="down">&minus;39.5%</td><td class="down">&minus;12.7%</td><td>200</td><td>4</td></tr>
           </tbody>
         </table>
       </div>
       <p style="color:var(--text-muted);font-size:0.85rem;line-height:1.6;margin-top:1rem;">
         Compounded monthly at the default size, after fees and funding. Each figure is the middle of 8 runs that break ties between signals differently.
-        Worst drop counts open ladders at their market value. The worst drop any version of these settings has shown is about &minus;37%, in May 2022: plan for that, not for the average.
+        Worst drop counts open ladders at their market value. The worst drop in any backtest of these settings is about &minus;37%, in May 2022, and our own Binance account fell &minus;39.5% at its worst: plan for a drop like that, not for the average. That account was also closed by hand when we moved, with three ladders still open; they are counted as losses.
         <a href="../tools/tide-calculator.html" style="color:var(--gold);">The record, on your own numbers, here.</a>
       </p>
     </div>
@@ -266,25 +267,17 @@
     </div>
   </section>
 
+  <script src="../tide-record.js"></script>
   <script>
-    // the live row reads Tide's public figures, as the live record page does; open ladders are priced at the market
-    fetch('https://soomario-dca-production.up.railway.app/api/performance', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        var m = d && d.metrics; if (!m || m.return_pct == null) return;
-        var f = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%'; };
-        var r = document.getElementById('lvRet');
-        r.textContent = f(m.return_pct) + ' so far'; r.className = m.return_pct >= 0 ? 'up' : 'down';
-        document.getElementById('lvDD').textContent = f(m.max_dd_pct);
-        document.getElementById('lvN').textContent = m.trades;
-        document.getElementById('lvStops').textContent = m.stops;
-        // the hero shows the same live figure next to the backtest
-        var h = document.getElementById('hvRet'), hc = document.getElementById('hvCap');
-        h.textContent = (m.return_pct >= 0 ? '+' : '−') + Math.abs(m.return_pct).toFixed(1) + '%';
-        hc.innerHTML = 'live since 8 Oct 2026' + (m.max_dd_pct != null ? ', worst drop −' + Math.abs(m.max_dd_pct).toFixed(1) + '%' : '') +
-          ' (<a href="../dashboards/tide.html">record</a>)';
-      })
-      .catch(function () {});
+    // the Hyperliquid row reads the engine's public Tide feed, as the live record page does; open ladders are priced at the market
+    TideRecord.live().then(function (d) {
+      if (!d) return;
+      var m = d.metrics, f = TideRecord.pct, r = document.getElementById('lvRet');
+      r.textContent = f(m.return_pct, 2) + ' so far'; r.className = m.return_pct >= 0 ? 'up' : 'down';
+      document.getElementById('lvDD').textContent = f(m.max_dd_pct, 2);
+      document.getElementById('lvN').textContent = m.trades;
+      document.getElementById('lvStops').textContent = m.stops;
+    });
   </script>
   <script src="../components.js"></script>
 </body>
