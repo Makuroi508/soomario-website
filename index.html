@@ -297,7 +297,7 @@
           <div class="bot__cap">a year, backtest with the losers left in</div>
           <div class="rule"></div>
           <ul class="facts">
-            <li id="tideLive">Live on our own account since 8 Oct 2026: <a href="dashboards/tide.html">see the live record</a></li>
+            <li>Live: <span id="tideLive">on Hyperliquid since 12 Dec 2026</span>; on Binance before that, <a href="dashboards/tide.html">−13.1% from 8 Oct to 12 Dec, worst drop −39.5%</a></li>
             <li>1,946 ladders tested, 99.8% closed in profit</li>
             <li>Up to 20 small ladders at once, buys only</li>
           </ul>
@@ -394,6 +394,7 @@
 </main>
 
 
+<script src="tide-record.js"></script>
 <script>
   // The hall moves on desktop only: not on phones, Save-Data, or for people who asked for less motion.
   (function () {
@@ -426,17 +427,10 @@
     })
     .catch(function () {});
 
-  // Tide's card shows the live record next to the backtest, from the feed its record page reads.
-  fetch('https://soomario-dca-production.up.railway.app/api/performance', { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) {
-      var m = d && d.metrics; if (!m || typeof m.return_pct !== 'number') return;
-      var f = function (x) { return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1) + '%'; };
-      var li = document.getElementById('tideLive');
-      li.innerHTML = 'Live since 8 Oct 2026: <a href="dashboards/tide.html">' + f(m.return_pct) + '</a>' +
-        (typeof m.max_dd_pct === 'number' ? ', worst drop −' + Math.abs(m.max_dd_pct).toFixed(1) + '%' : '');
-    })
-    .catch(function () {});
+  // Tide's card shows the Hyperliquid record so far, from the feed its record page reads.
+  TideRecord.live().then(function (d) {
+    if (d) document.getElementById('tideLive').textContent = TideRecord.pct(d.metrics.return_pct) + ' on Hyperliquid since 12 Dec 2026';
+  });
 </script>
 <script src="hype-live.js"></script>
 <script src="components.js"></script>

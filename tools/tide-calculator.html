@@ -221,14 +221,13 @@
     </div>
   </section>
 
+  <script src="../tide-record.js"></script>
   <script src="../growth-chart.js"></script>
   <script>
   (function () {
     var PLANS = { starter: { fee: 19, cap: 2500, name: 'Tide Starter' }, full: { fee: 49, cap: null, name: 'Tide' },
                   none: { fee: 0, cap: null, name: 'No subscription' } };
     var D = null, LV = null, chart = null, last = null;
-    // Tide's live record, the same public feed the Tide dashboard reads
-    var LIVE_API = 'https://soomario-dca-production.up.railway.app';
     var $ = function (id) { return document.getElementById(id); };
     var fmtUsd = function (v) { return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }); };
     var fmtPct = function (v, d) { return (v > 0 ? '+' : '') + v.toFixed(d == null ? 1 : d) + '%'; };
@@ -355,8 +354,8 @@
       $('hc-ref').innerHTML = 'Reference: <strong>' + st.ladders.toLocaleString('en-US') + ' backtest ladders</strong> on ' + st.markets + ' markets, ' + fmtDay(st.from) + ' to ' + fmtDay(st.to) +
         ', the run whose result is the median of 8 (they range ' + st.cagr_seeds[0] + '% to ' + st.cagr_seeds[st.cagr_seeds.length - 1] + '% a year). ' + st.stops + ' hit the stop. With open ladders marked to market the backtest\'s worst drop was <strong>' + st.max_dd + '%</strong> and its worst month ' + st.worst_month + '%; this replay books ladders when they close, so it shows less. ' +
         (nLive ? '<strong style="color:#4ade80">+' + nLive + ' live ladder' + (nLive > 1 ? 's' : '') + '</strong> closed by the live bot since then are appended. ' : '') +
-        'Live, the bot has made ' + fmtPct(LV.return_pct, 2) + ' in ' + Math.round(LV.days) + ' days on ' + LV.n + ' closed ladders with ' + LV.stops + ' stops, deepest drop ' + fmtPct(LV.max_dd_pct, 1) +
-        ' (our own account, since ' + fmtDay(LV.since) + (LV.feed ? ', live feed' : ', snapshot of ' + fmtDay(D.generated.slice(0, 10)) + ': the live feed was out of reach') + ').';
+        'Live on our own accounts: ' + fmtPct(LV.bn.return_pct, 1) + ' on Binance, 8 Oct to 12 Dec 2026, ' + LV.bn.trades + ' ladders with ' + LV.bn.stops + ' stops, deepest drop ' + fmtPct(LV.bn.max_dd_pct, 1) +
+        (LV.hl ? '; ' + fmtPct(LV.hl.return_pct, 2) + ' on Hyperliquid since 12 Dec 2026, ' + LV.hl.trades + ' ladders closed.' : '; the Hyperliquid feed was out of reach just now.');
 
       // months
       var rows = '';
@@ -393,9 +392,9 @@
         });
       }
       $('hc-live-title').textContent = 'Live ladders · ' + lv.n + ' closed since ' + fmtDay(lv.since);
-      $('hc-live').innerHTML = '<p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;margin:0 0 0.5rem;">Every ladder the live bot has closed on our own account since ' + fmtDay(lv.since) +
-        (lv.feed ? ', read from the live record as this page loaded.' : '. The live feed was out of reach, so this is the summary of ' + fmtDay(D.generated.slice(0, 10)) + '.') +
-        ' Too short to judge; it is here so the backtest can be checked against it as it grows. The live record, open ladders priced at the market, is on <a href="../dashboards/tide.html" style="color:var(--brass-hi)">the Tide dashboard</a>.</p>' +
+      $('hc-live').innerHTML = '<p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;margin:0 0 0.5rem;">Every ladder the live bot has closed on our own accounts since ' + fmtDay(lv.since) +
+        ': on Binance until 12 Dec 2026, then on Hyperliquid' + (lv.hl ? '' : ' (that feed is out of reach just now)') + '.' +
+        ' It is here so the backtest can be checked against it; on Binance it did much worse. The live record, open ladders priced at the market, is on <a href="../dashboards/tide.html" style="color:var(--brass-hi)">the Tide dashboard</a>.</p>' +
         (lv.trades ? '<table class="hc-table"><thead><tr><th>Closed (UTC)</th><th>Market</th><th>Ended</th><th>On its budget</th><th>On the account</th></tr></thead><tbody>' + rows + '</tbody></table>' : '');
     }
 
@@ -407,10 +406,9 @@
     function getJson(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); }
     // live ladders from the feed: coin, the UTC day it closed and r, the result on the ladder's
     // share of the account, the same unit the backtest's monthly totals use
-    function fromFeed(P, T) {
-      if (!P || !P.metrics || !T || !T.trades) return null;
-      var m = P.metrics, end = D.books.hl.stats.to, byM = {}, months = [];
-      var trades = T.trades.filter(function (t) { return t.closed && typeof t.ret_on_share === 'number'; }).map(function (t) {
+    function fromRecords(bn, hl) {
+      var end = D.books.hl.stats.to, byM = {}, months = [];
+      var trades = bn.trades.concat(hl ? hl.trades : []).filter(function (t) { return t.closed && typeof t.ret_on_share === 'number'; }).map(function (t) {
         return { c: t.closed, s: t.symbol, r: t.ret_on_share };
       }).sort(function (a, b) { return a.c < b.c ? -1 : a.c > b.c ? 1 : 0; });
       trades.forEach(function (t) {
@@ -419,19 +417,16 @@
         if (!x) { x = byM[k] = { m: k, q: 0, n: 0, w: 0, s: 0 }; months.push(x); }
         x.q += t.r; x.n++; if (t.r > 0) x.w++; else x.s++;
       });
-      var since = P.curve && P.curve.length ? new Date(P.curve[0].t * 1000).toISOString().slice(0, 10) : D.live.since;
-      return { feed: true, since: since, return_pct: m.return_pct, max_dd_pct: m.max_dd_pct, days: m.days, stops: m.stops, n: m.trades, trades: trades, months: months };
+      return { since: new Date(bn.since * 1000).toISOString().slice(0, 10), bn: bn.metrics, hl: hl && hl.metrics, n: trades.length, trades: trades, months: months };
     }
 
     getJson('../dashboards/tide-trades.json?t=' + Date.now())
       .then(function (d) {
         D = d;
-        return Promise.all([getJson(LIVE_API + '/api/performance').catch(function () { return null; }),
-                            getJson(LIVE_API + '/api/trades').catch(function () { return null; })]);
+        return Promise.all([TideRecord.binance('../'), TideRecord.live()]);
       })
       .then(function (r) {
-        LV = fromFeed(r[0], r[1]);
-        if (!LV) { var L = D.live; LV = { feed: false, since: L.since, return_pct: L.return_pct, max_dd_pct: L.max_dd_pct, days: L.days, stops: L.stops, n: L.n, trades: null, months: L.months_after }; }
+        LV = fromRecords(r[0], r[1]);
         renderLive(); render();
       })
       .catch(function (e) { $('hc-kpis').innerHTML = '<div class="hc-warn">Could not load the record (' + e + ').</div>'; });
